@@ -82,7 +82,7 @@ This repository documents my learning journey through DevOps, covering practical
 
 ## Technologies and Tools
 
-- **Programming:** Python, JavaScript, SQL
+- **Programming:** Python, JavaScript
 - **Version Control:** Git, GitHub
 - **Operating Systems:** Linux, Ubuntu
 - **Cloud:** AWS, EC2, S3, VPC, Auto Scaling, Azure
