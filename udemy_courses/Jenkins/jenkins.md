@@ -583,3 +583,258 @@ In the latest build, the log now says `Choice is set to: PROD`.
 In the first build, the log states `Choice is set to: TEST`, this is because the deault value is the first item in the array in the Jenkinsfile.
 
 ![alt text](image-46.png)
+
+# New pipeline - challenge 3
+
+This pipeline demonstrates parameterized builds in Jenkins. Before the build starts, the user enters a deployment name, selects an Availability Zone from a dropdown, and chooses whether to confirm the deployment. Jenkins stores these values as parameters.
+
+The pipeline then runs a single Deploy stage, where it reads the parameter values and prints them to the console using echo. In a real pipeline, these parameter values would typically be used to control deployment behaviour rather than just being displayed.
+
+## Create a new pipeline called challenge3
+
+Create a Jenkinsfile in a new directory called `challenge3`. 
+
+In the new directory, add in the `Jenkinsfile` below:
+
+```
+pipeline {
+    // Run on any available Jenkins agent
+    agent any
+
+    parameters {
+        // Text input field
+        string(defaultValue: "", description: "Deployment Name?", name: "deploymentName")
+
+        // Dropdown menu with availability zone options
+        choice(choices: ["EU-WEST-2A", "EU-WEST-2B", "EU-WEST-2C"], description: "Which AZ to deploy in?", name: "azDeploy")
+
+        // Checkbox to confirm deployment
+        booleanParam(defaultValue: false, description: "CONFIRM DEPLOYMENT?", name: "confirmDeploy")
+    }
+
+    stages {
+        stage("Deploy"){
+            steps {
+                // Display entered deployment name
+                echo "String set to ${deploymentName} \n"
+
+                // Display selected availability zone
+                echo "Choice set to ${azDeploy} \n"
+
+                // Display deployment confirmation status
+                echo "Boolean set to ${confirmDeploy} \n"
+            }
+        }
+    }
+}
+```
+## Create new pipeline
+
+Name it: `challenge3`
+
+Item type: `Pipeline`
+
+
+![alt text](image-47.png)
+
+
+In the `Pipeline` section, paste the Jenkinsfile code that was added into the new `challenge3` directory into `Script`:
+
+![alt text](image-50.png)
+
+
+Click on `Save` and then `Build Now`
+
+## Run the challenge3 pipeline
+
+When you first click on `Build Now`, an error shall most likely appear, this is because due to the empty string. 
+
+![alt text](image-48.png)
+
+Refresh the screen, then click on `Build with Parameters`, add in the options below:
+
+Deployment name: `challenge3`
+
+azDeply: `EU-WEST-2B`
+
+confirmDeploy = `selected`
+
+![alt text](image-49.png)
+
+Click on `Build`.
+
+## View challenge3 pipeline build result
+
+Hover over the latest build and click on `Logs`. 
+
+![alt text](image-51.png)
+
+## The three logs below will appear
+
+### String set to challenge3
+
+![alt text](image-52.png)
+---
+### Choice set to EU-WEST-2B
+
+![alt text](image-53.png)
+---
+
+### Boolean set to true
+![alt text](image-54.png)
+---
+
+# Variables
+
+This Jenkinsfile creates three environment variables (myString, myNumber, and myBool) and runs a stage called Demo that prints their values to the Jenkins build console.
+
+Variables let you store values and reuse them later instead of hardcoding them multiple times.
+
+Create a Jenkinsfile in a new directory called `variables`. 
+
+In the new directory, add in the `Jenkinsfile` below:
+
+```
+// Define the Jenkins Declarative Pipeline
+pipeline {
+
+    // Run the pipeline on any available Jenkins agent/node
+    agent any
+
+    // Define environment variables available throughout the pipeline
+    environment {
+
+        // String variable
+        myString = "Hello World"
+
+        // Number stored as a string in environment variables
+        myNumber = "10"
+
+        // Boolean value stored as a string in environment variables
+        myBool = "true"
+    }
+
+    stages {
+
+        // Demo stage to display variable values
+        stage("Demo") {
+
+            steps {
+
+                // Print the value of myString
+                echo "myString: ${myString}"
+
+                // Print the value of myNumber
+                echo "myNumber: ${myNumber}"
+
+                // Print the value of myBool
+                echo "myBool: ${myBool}"
+            }
+        }
+    }
+}
+```
+
+# Create variablesPipeline
+
+Name it: `variablePipeline`
+
+Item type: `Pipeline`
+
+
+![alt text](image-55.png)
+
+
+In the `Pipeline` section, paste the Jenkinsfile code that was added into the new `variables` directory into `Script`:
+
+![alt text](image-56.png)
+
+
+Click on `Save` and then `Build Now`
+
+## View variablePipeline build result
+
+Hover over the latest build and click on `Logs`. 
+
+
+
+## The three logs below will appear
+
+### myString set to Hello World
+![alt text](image-57.png)
+---
+
+### myNumber set to 10
+![alt text](image-58.png)
+---
+
+### myBool set to true
+![alt text](image-59.png)
+---
+
+# Jenkins specific environment variables
+
+Instead of us defining a variable, it's automatically available. 
+
+https://www.jenkins.io/doc/book/pipeline/jenkinsfile/
+
+## Create envPipeline
+
+Name it: `envPipeline`
+
+Item type: `Pipeline`
+
+
+![alt text](image-60.png)
+
+In the `Pipeline` section, paste the Jenkinsfile code below:
+
+```
+// Define the Jenkins pipeline
+pipeline {
+
+    // Run on any available Jenkins agent/node
+    agent any
+
+    stages {
+
+        // Stage that demonstrates using a Jenkins environment variable
+        stage('Example') {
+
+            steps {
+
+                // Print the current Jenkins build number to the console
+                // BUILD_NUMBER is automatically provided by Jenkins
+                echo "Build number: ${env.BUILD_NUMBER}"
+            }
+        }
+    }
+}
+```
+
+This pipeline runs a stage called Example and prints the current Jenkins build number to the console.
+
+env.BUILD_NUMBER is a built-in Jenkins environment variable that automatically contains the number of the current build.
+
+Purpose: Identify which build is running, useful for logging, debugging, versioning, and naming build artifacts.
+
+![alt text](image-61.png)
+
+Click on `Save`.
+
+
+## Build the envPipeline
+
+Click on `Build Now` a few times, then check the log for each build, you will see an auto increment in the build number.
+
+
+
+![alt text](image-62.png)
+
+### Log 1, 2 and 7 outputs
+
+![alt text](image-63.png)
+![alt text](image-64.png)
+![alt text](image-65.png)
+
+
