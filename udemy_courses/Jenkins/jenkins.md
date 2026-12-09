@@ -371,7 +371,7 @@ For example:
 
 Create a new directory:
 
-`challenge2\params\boolean`
+`params\boolean`
 
 In the new directory, add in the `Jenkinsfile` below:
 
@@ -417,7 +417,7 @@ Item type: `Pipeline`
 
 ![alt text](image-31.png)
 
-In the `Pipeline` section, paste the Jenkinsfile code that was added into `challenge2\params\boolean` into `Script`:
+In the `Pipeline` section, paste the Jenkinsfile code that was added into `params\boolean` into `Script`:
 
 ![alt text](image-34.png)
 
@@ -445,7 +445,7 @@ If you build it again with checkbox next to `myBoolean` being unticked, then you
 
 How to get text as user input.
 
-Create a new directory called `input` in `challenge2\params`. 
+Create a new directory called `input` in `params`. 
 
 In the new directory, add in the `Jenkinsfile` below:
 
@@ -488,7 +488,7 @@ Item type: `Pipeline`
 ![alt text](image-37.png)
 
 
-In the `Pipeline` section, paste the Jenkinsfile code that was added into `challenge2\params\input` into `Script`:
+In the `Pipeline` section, paste the Jenkinsfile code that was added into `params\input` into `Script`:
 
 ![alt text](image-38.png)
 
@@ -525,7 +525,7 @@ To check which parameters were used for a specific build. Click on the build, an
 
 ## Dropdown selection parameters
 
-Create a new directory called choice in challenge2\params.
+Create a new directory called choice in `params`.
 
 In the new directory, add in the Jenkinsfile below:
 
@@ -837,4 +837,290 @@ Click on `Build Now` a few times, then check the log for each build, you will se
 ![alt text](image-64.png)
 ![alt text](image-65.png)
 
+# Groovy
 
+https://groovy-lang.org/syntax.html
+
+The link above covers the syntax of the Groovy programming language, this is used in a Jenkinsfile. Groovy helps with complex pipeline requirements. 
+
+# Jenkins Credentials
+
+https://www.jenkins.io/doc/book/using/using-credentials/
+
+## Jenkins Credentials
+
+Credentials are secure secrets stored in Jenkins and used by pipelines to authenticate with external systems.
+
+Examples:
+- GitHub Personal Access Token
+- Username and Password
+- SSH Keys
+- Certificates
+- API Tokens
+
+Why use credentials?
+- Avoid hardcoding secrets in Jenkinsfiles
+- Improve security
+- Centralise secret management
+
+Credentials are referenced in pipelines using a credential ID.
+
+# Multiple Jenkinsfile
+
+## Run a specific Jenkinsfile in a GitHub repo that has multiple Jenkinsfiles
+
+## Create test jenkinsfile
+
+Name it: `test jenkinsfile`
+
+Item type: `Pipeline`
+
+![alt text](image-66.png)
+
+## Configure the test jenkinsfile
+
+Definition: `Pipeline script from SCM`
+
+SCM: `Git`
+
+Repo URL: `Copy HTTPS from forked simple-java-maven-app github repo`
+
+Branch: `/*master`
+
+Script Path: `test.jenkinsfile`
+
+![alt text](image-67.png)
+![alt text](image-68.png)
+
+Click `Save` and then `Build Now`.
+
+![alt text](image-69.png)
+
+The Jenkinsfile has been built successfully. 
+
+# If Statement Pipeline
+
+Create a new directory called `launch` in `params`.
+
+In the new directory, add in the Jenkinsfile below:
+
+
+
+```
+// Define the Jenkins pipeline
+pipeline {
+
+    // Run the pipeline on any available Jenkins agent
+    agent any
+
+    // Define input parameters for the pipeline
+    parameters {
+        // Create a Boolean (checkbox) parameter
+        booleanParam(name: 'myBoolean', defaultValue: false, description: 'Enable the service.')
+    }
+
+    // Define the stages of the pipeline
+    stages {
+
+        // Create a stage named "Demo"
+        stage("Demo") {
+
+            // Steps to execute in this stage
+            steps {
+                // Use Groovy scripting logic
+                script{
+
+                    // Check if the checkbox is NOT selected
+                    if(params.myBoolean == false){
+
+                        // Mark the build as successful
+                        currentBuild.result = "SUCCESS"
+
+                        // Stop the pipeline and exit the stage
+                        return
+                    }
+                    else {
+                       
+                        // If the checkbox is selected
+                        // print a message to the Jenkins console  
+                        echo "booleanParam is set to: TRUE"
+                    }
+                }           
+            }
+        }
+    }
+}
+```
+
+### What this Jenkinsfile does
+
+- Creates a checkbox parameter called `myBoolean`
+- Uses an `if` statement to check whether the checkbox is selected
+- If `false` (unchecked), the pipeline stops successfully
+- If `true` (checked), it prints: `booleanParam is set to: TRUE`
+
+## Create If Statement Pipeline
+
+
+Name it: `If Statement`
+
+Item type: `Pipeline`
+
+![alt text](image-70.png)
+
+## Add in script
+
+In the Pipeline section, paste the Jenkinsfile code that was added into the new `launch` directory into Script:
+
+
+![alt text](image-71.png)
+
+Click `Save` and then `Build Now`. Once the boolPipeline has been built, refresh the page, and now a new option shall appear, which is `Build with Parameters`.
+
+![alt text](image-72.png)
+
+A tick box next to `myBoolean` appears. Run the Build twice, once with the tick box checked and once with it unchecked.
+
+Once you have run the builds, check the `Logs`, you will see that `booleanParam is set to: True` when the tick box was checked, nothing will appear in the log if the tick box was unchecked.
+
+![alt text](image-74.png)
+
+![alt text](image-73.png)
+
+
+# Functions
+
+
+Create new directory called `func` and add in it the Jenkinsfile below.
+
+
+```
+// Define the Jenkins pipeline
+pipeline {
+
+    // Run the pipeline on any available Jenkins agent
+    agent any
+
+    // Define the stages of the pipeline
+    stages {
+
+        // Create a stage named "Demo"
+        stage("Demo") {
+
+            // Steps to execute in this stage
+            steps {
+
+                // Call the custom function and pass a string argument
+                myFunc("Hello from the demo stage!")
+            }
+        }
+    }
+}
+
+// Define a custom Groovy function
+def myFunc(String myText) {
+
+    // Print the value of the parameter to the Jenkins console
+    echo "myText is set to: ${myText}"
+}
+```
+### What this Jenkinsfile does
+
+- Creates a pipeline with one stage called **Demo**
+- Calls a custom function named `myFunc()`
+- Passes a text string to the function
+- The function prints the text to the Jenkins console output
+
+
+## Create myFunc Pipeline
+
+Name it: `myFunc`
+
+Item type: `Pipeline`
+
+![alt text](image-75.png)
+
+In the `Pipeline` section, paste the Jenkinsfile code that was added into `func` into `Script`:
+
+![alt text](image-76.png)
+
+Click on save and then `Build Now`
+
+Once built, open `Logs` to view the output of the function.
+
+![alt text](image-77.png)
+
+
+# Building a job from a job
+
+### Why trigger one Jenkins job from another?
+
+- **Reuse pipelines** instead of duplicating code
+- **Split responsibilities** (e.g., one job builds, another deploys)
+- **Create pipeline chains** where one job runs after another
+- **Keep Jenkinsfiles smaller and easier to maintain**
+- Build Job - Test Job - Deploy Job 
+
+In Jenkins, update `My Pipeline` with the code below:
+
+```
+// Create stage called Build Remote
+        stage("Build Remote") {
+            steps {
+                // Run another Jenkins job named boolPipeline
+                build 'boolPipeline'
+            }
+        }
+    }
+```
+
+![alt text](image-78.png)
+
+### What this stage does
+
+- Creates a stage called **Build Remote**.
+- Uses the `build` command to run another Jenkins job named `boolPipeline`.
+- This allows one pipeline to trigger and execute another pipeline/job.
+
+## Check the Build Remote log
+
+![alt text](image-79.png)
+
+Click on `boolPipeline #4` in the Stage Log, then click on `Console Output`.
+
+You will see that: `booleanParam is set to: false`.
+
+![alt text](image-80.png)
+
+## Set booleanParam to: true
+
+## Pass parameters between jobs
+
+Update `My Pipeline` with the code below:
+
+```
+build job: 'boolPipeline', parameters: [[$class: 'BooleanParameterValue', name: 'myBoolean', value: true]]
+```
+### What this code does
+
+- Triggers and runs the Jenkins job **`boolPipeline`**.
+- Passes a Boolean parameter called **`myBoolean`** to that job.
+- Sets **`myBoolean`** to **`true`** before the job starts.
+- Allows the parent pipeline to control the behaviour of the triggered job.
+
+
+![alt text](image-82.png)
+
+Click `Save` and then `Build Now`.
+
+Click on `Logs` in the `Build Remote` section.
+
+Click on `boolPipeline #5` in the Stage Log, then click on `Console Output`.
+
+![alt text](image-81.png)
+
+You will now see below that: `booleanParam is set to: true `
+
+![alt text](image-83.png)
+
+We have now successfully passed a paramater to another job.
